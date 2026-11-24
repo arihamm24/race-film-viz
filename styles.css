@@ -1,0 +1,9 @@
+.filterReel {
+    width: 150px;
+    height: 150px;
+    border: 2px solid black;
+    margin: 10px;
+    border-radius:75px;
+    text-align: center;
+    align-content: center;
+}
