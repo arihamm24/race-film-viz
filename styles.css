@@ -1,13 +1,37 @@
-#main {
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+h2 {
+    text-decoration: underline;
+}
+a {
+    font-style: italic;
+}
+#main, #addlInfo {
     display: flex;
     flex-direction: row;
 }
 .filterReel {
-    width: 150px;
-    height: 150px;
+    width: 250px;
+    height: 250px;
     border: 2px solid black;
     margin: 10px;
-    border-radius:75px;
+    border-radius:125px;
     text-align: center;
     align-content: center;
+}
+#addlInfo {
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    align-content: center;
+    justify-content: center;
+}
+div.filter {
+    display: flex;
+    flex-direction: row;
+    justify-content: left;
+    gap:15px;
+    padding: 5px;
+    margin: 0 5px;
 }
