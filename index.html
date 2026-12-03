@@ -6,7 +6,7 @@
         <link href="styles.css" type="text/css" rel="stylesheet">
     </head>
     <body>
-        <h1>Mapping Productions of African-American Films from 1909 - 1930</h1>
+        <h1>Mapping Production of African-American Films from 1909 - 1930</h1>
         <div id="main">
             <div id="mainViz">
                 <svg width="900" height="500" viewBox="0 0 900 500" style="border: 1px solid #777; margin:10px;"></svg>
@@ -20,7 +20,7 @@
                         <div class="filter">
                             <label for="yearSelect" onchange="yearChange()">Decades: </label>
                             <select name="" id="yearSelect">
-                                <option value="1909-1914">1909-1915</option>
+                                <option selected value="1909-1914">1909-1915</option>
                                 <option value="1915-1920">1916-1920</option>
                                 <option value="1921-1926">1921-1926</option>
                                 <option value="1927-1930">1927-1930</option>
@@ -29,21 +29,28 @@
                         <div class="filter">
                             <label for="genreSelect" onchange="genreChanged()">Genre: </label>
                             <select id="genreSelect">
+                                <option selected value="All">All Genres</option>
                                 <option value="Drama">Drama</option>
                                 <option value="Comedy">Comedy</option>
                                 <option value="Newsreel">Newsreel</option>
                                 <option value="Actuality">Actuality</option>
                                 <option value="Western">Western</option>
+                                <option value="Boxing">Boxing</option>
+                                <option value="Documentary">Documentary</option>
                             </select>
                         </div>
-                        <svg id="filters"></svg>
+                        <!-- <svg id="filters"></svg> -->
                     </div>
                 </div>
             </div>
             <div>
                 <div id="linked">
-                    <h2>Linked component here</h2>
+                    <h3>Now Viewing...</h3>
+                    <strong>Title: </strong><svg id="hoverTitle" width="20px" height="12px"></svg><br />
+                    <strong>Production Year: </strong><svg id="hoverYear" width="20px" height="12px"></svg><br />
+                    <strong>Production Company:</strong><svg id="hoverCompany" width="20px" height="12px"></svg><br />
                 </div>
+                <hr />
                 <div id="text">
                     <p><strong>Dataset:</strong> <a href="https://doi.org/10.5281/zenodo.160585" target="_blank">Race Film Database</a> by Miriam Posner et al. at UCLA</p>
                     <p><strong>US Map File: </strong><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html" target="_blank">Cartographic Boundary Files from the US Census Bureau</a>, converted to GeoJSON using <a href="https://gisconvert.org/convert/shapefile-to-geojson/">GIS Convert</a></p>

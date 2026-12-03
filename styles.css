@@ -1,7 +1,7 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-h2 {
+h3 {
     text-decoration: underline;
 }
 a {
@@ -34,4 +34,8 @@ div.filter {
     gap:15px;
     padding: 5px;
     margin: 0 5px;
+}
+#linked {
+    display: flex;
+    flex-direction: column;
 }

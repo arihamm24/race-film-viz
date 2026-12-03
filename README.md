@@ -1,17 +1,50 @@
 # Mapping Productions of African-American Films in the US from 1909 - 1930
 
-## Data Cleaning
+## Data Cleaning/Filtering
 
 - Though the original dataset contains 4 CSV files, I only used **companies.csv** and **films.csv** in my viz.
 - To simplify the geovisualization, I changed the format of the *Location* column in **companies.csv** from City, State to State only to more neatly map to the GeoJSON file used for the map projection. I also discarded data points **without locations** (number) or **with non-US locations** (number).
-- In the **films.csv** file, I removed films **without production companies** OR **without production dates**. In cases where multiple companies or dates were provided, I selected the first listed company and the earlier date. I also simplified MM/DD/YYYY formatted dates to be year only!
+- **companies.csv** included Latitude and Longitude Coordinates for each company, these were kept for all remaining companies after the inital cleaning
+- In the **films.csv** file, I removed films **without production companies** OR **without production dates** OR **without genres**. In cases where multiple genres, companies, or dates were provided, I selected the first listed.
+- In **films.csv** I also simplified MM/DD/YYYY formatted dates to be year only!
 - Once both files were edited, I removed any films whose production companies had been removed and vice versa.
 
-After data cleaning, I was ultimately mapping X different films released between 1909-19XX from Y different companies in the United States. **This data is stored in the folder cleaned_data.**
+### In Excel
 
-To view the original dataset, see the file named **posner_data**, or access the Zenodo link under Sources!
+- I imported the modified **companies.csv** and **film.csv** files
+- I wrote three XLOOKUP formulas in the **films** sheet. The variables *clean_company_names*, *company_states*, *latitude*, and *longitude* all reference the **companies** sheet
+        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, company_states,"-",0,1)
+        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, latitude,"-",0,1)
+        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, longitude,"-",0,1)
+- These resulted in columns for:
+        - Company Location (State)
+        - Company Location Latitude
+        - Company Location Longitude
+        on the **films** sheet
+- Finally, I created a third, empty sheet to transfer the columns I would need for this vis. Each row was one film with columns for
+        - Title
+        - Genre
+        - Year
+        - Company
+        - State
+        - Latitude
+        - Longitude
+
+After data cleaning, I was ultimately mapping 149 different produced between 1909-19 by 126 different companies in the United States. **This data is stored in the folder cleaned_data.**
+
+Here are the first 3 rows of the table:
+
+| Title  | Genre |  Year | Company | State | Latitude | Longitude|
+|--------|-------|-------|---------|-------|----------|----------|
+| Alice  | 25    | XXXX  | Company | State | Latitude |Longitude |
+| Bob    | 30    | XXXX  | Company | State | Latitude |Longitude |
+| Bob    | 30    | XXXX  | Company | State | Latitude |Longitude |
+
+To view the original dataset, see the folder named **posner_data**, or access the Zenodo link under Sources!
 
 ## How to Deploy
+
+
 
 ## Key Features
 
@@ -23,3 +56,4 @@ To view the original dataset, see the file named **posner_data**, or access the 
 
 Posner, M., Berry, M., Cifor, M., Contreras, K., Girma, H., Lam, W., & Yoshioka, A. (2016). Race Film Database (Version 1.2) [Dataset]. Zenodo. [https://doi.org/10.5281/zenodo.160585](https://doi.org/10.5281/zenodo.160585)
 
+US States Shapefile from the US Census Bureau. [https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html](Found here)

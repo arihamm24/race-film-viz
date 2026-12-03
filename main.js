@@ -1,23 +1,17 @@
 const width = 900;
 const height = 500;
 
-/** Preprocessing: Assuming I will have to work with both cleaned CSV files, 
- * I have two preprocessor functions for each file extracting necessary and overlapping information from each row .
- * I will cross reference productionCompany and companyName to visualize relevant data points.*/
+/** Preprocessing: By cleaning and joining the data into a single table, I reduced the need for multiple preprocessors and complex filtering between files..*/
 
 function filmPreprocessor(row) {
     return {
         title: row['Title'],
         genre: row['Genre'], //encoded by color
-        productionDate: row['Production Date'], //filter criteria
-        productionCompany: row['Production Company'] //reference for geolocation
-    };
-}
-
-function companyPreprocessor(row) {
-    return {
-        companyName: row['Name'], //must match productionCompany
-        location: row['Location'] //state where production occurred!
+        productionYear: Number(row['Year']), //filter criteria
+        productionCompany: row['Company'],
+        state: row['State'],
+        latitude: Number(row['Latitude']), //must match productionCompany
+        longitude: Number(row['Longitude']) //state where production occurred!
     };
 }
 
@@ -47,4 +41,16 @@ d3.json("./us_states.geojson", function(error, states) {
         .attr("fill", "#ddd")
         .attr("stroke", "#fff");
     });
+
+/** Interactive Function: Correspond to the decade and genre filters! */
+function yearChange() {
+
+}
+function genreChange() {
+    
+}
+
+// d3.csv('filename.csv', filmPreprocessor).then(function(dataset){
+
+// });
 
