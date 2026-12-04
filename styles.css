@@ -41,7 +41,7 @@ div.filter {
     flex-direction: column;
 }
 .all {
-    fill: #0000;
+    fill: #ffffff;
 }
 .newsreel {
     fill:#c9adad;
@@ -59,7 +59,7 @@ div.filter {
     fill:#775711;
 }
 .actuality {
-    fill:#000;
+    fill:#d900ffe1;
 }
 .documentary {
     fill:#04c73b;
