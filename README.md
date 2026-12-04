@@ -4,7 +4,7 @@
 
 - Though the original dataset contains 4 CSV files, I only used **companies.csv** and **films.csv** in my viz.
 - To simplify the geovisualization, I changed the format of the *Location* column in **companies.csv** from City, State to State only to more neatly map to the GeoJSON file used for the map projection. I also discarded data points **without locations** (number) or **with non-US locations** (number).
-- **companies.csv** included Latitude and Longitude Coordinates for each company, these were kept for all remaining companies after the inital cleaning
+- **companies.csv** included Latitude and Longitude Coordinates for each company, these were kept for all remaining companies after the initial cleaning
 - In the **films.csv** file, I removed films **without production companies** OR **without production dates** OR **without genres**. In cases where multiple genres, companies, or dates were provided, I selected the first listed.
 - In **films.csv** I also simplified MM/DD/YYYY formatted dates to be year only!
 - Once both files were edited, I removed any films whose production companies had been removed and vice versa.
@@ -34,11 +34,11 @@ After data cleaning, I was ultimately mapping 149 different produced between 190
 
 Here are the first 3 rows of the table:
 
-| Title  | Genre |  Year | Company | State | Latitude | Longitude|
-|--------|-------|-------|---------|-------|----------|----------|
-| Alice  | 25    | XXXX  | Company | State | Latitude |Longitude |
-| Bob    | 30    | XXXX  | Company | State | Latitude |Longitude |
-| Bob    | 30    | XXXX  | Company | State | Latitude |Longitude |
+| Title                            | Genre  |  Year | Company                       | State  | Latitude | Longitude  |
+|----------------------------------|--------|-------|-------------------------------|--------|----------|------------|
+|Sam Langford-Jim Flynn Prize Fight|Newsreel|1910   |Western Film Production Company|Missouri| 39.101689|-94.5635557 |
+|Birth Mark                        |Drama   |1911   |Foster Photoplay Company       |Illinois|42.0051785| -87.8276765|
+|The Railroad Porter               |Drama   |1912   |Foster Photoplay Company       |Illinois|42.0051785|-87.8276765 |
 
 To view the original dataset, see the folder named **posner_data**, or access the Zenodo link under Sources!
 
@@ -50,7 +50,7 @@ To view the original dataset, see the folder named **posner_data**, or access th
 
 - **Map:** I used the d3-geo module and the GeoJSON dataset listed in sources to create the map that is the basis of this visualization. These films were largely produced by companies in the continental US, so those states are the features included in this map.
 - **Stylized Filters:** I added Genre and Year filters to reveal where and when different genres of films were being produced. These filters were stylized to look like film reels!
-- **Linked Component:** 
+- **Linked Component:**
 
 ## Sources
 

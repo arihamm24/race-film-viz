@@ -15,7 +15,7 @@ function filmPreprocessor(row) {
     };
 }
 
-/** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and listed under files as NAME, I created a base map of
+/** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and the us_states.geojson file, I created a base map of
  * continental United States to include the movies in each state!
  */
 
