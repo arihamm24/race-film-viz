@@ -20,7 +20,6 @@
   - Company Location (State)
   - Company Location Latitude
   - Company Location Longitude
- on the **films** sheet
 - Finally, I created a third, empty sheet to transfer the columns I would need for this vis. Each row was one film with columns for
   - Title
   - Genre
@@ -56,4 +55,4 @@ To view the original dataset, see the folder named **posner_data**, or access th
 
 Posner, M., Berry, M., Cifor, M., Contreras, K., Girma, H., Lam, W., & Yoshioka, A. (2016). Race Film Database (Version 1.2) [Dataset]. Zenodo. [https://doi.org/10.5281/zenodo.160585](https://doi.org/10.5281/zenodo.160585)
 
-US States Shapefile from the US Census Bureau. [https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html](Found here)
+US States Shapefile from the US Census Bureau. [https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html] (Found here)

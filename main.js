@@ -16,7 +16,7 @@ function filmPreprocessor(row) {
 }
 
 /** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and the us_states.geojson file, I created a base map of
- * continental United States to include the movies in each state!
+ * continental United States to include the movies in each state! Then I load the csv file for the clusters/bubbles.
  */
 
 const svg = d3.select('svg');
@@ -44,25 +44,23 @@ d3.json("./us_states.geojson", function(error, states) {
         .attr('id', d => d.properties['NAME']) //i can check path ids against the company location data
         .attr("fill", "#ddd")
         .attr("stroke", "#fff");
+
+    drawWhenReady();
     });
 
-/** Mapping the Data */
-
-//scaling latitude and longitude
-var pointProjection;
-var radius = 5;
 var movies;
 d3.csv('movie_dataset.csv', filmPreprocessor, function (error, dataset){
     if (error) throw error;
 
     movies = dataset;
+    drawWhenReady();
+});
+function drawWhenReady() { //waits for both files to load and render
+    if (!projection || !movies) return;
 
     //cx and cy based on projection of coordinates for each film
     movies.forEach(movie => {
-        var lat = movie.latitude;
-        var long = movie.longitude;
-
-        pointProjection = projection([long, lat]);
+        var pointProjection = projection([movie.longitude, movie.latitude]);
 
         movie.x = pointProjection[0];
         movie.y = pointProjection[1];
@@ -70,9 +68,11 @@ d3.csv('movie_dataset.csv', filmPreprocessor, function (error, dataset){
     });
 
     updateMap('all', 1909, 1915);
-});
+}
 
-//Interactive Functions: Correspond to the decade and genre filters!
+/** Mapping the Data */
+
+//Interactive Function: Correspond to the decade and genre filters!
 function categoriesChange() {
     var selectedGenre = d3.select("#genreSelect").node();
     var genreCategory = selectedGenre.options[selectedGenre.selectedIndex].value;
@@ -88,6 +88,7 @@ function categoriesChange() {
 
 function updateMap(genre, minYear, maxYear) {
     var filteredMovies;
+    var clusters = {};
 
     if (genre == 'all') {
         filteredMovies = movies.filter(d => d.productionYear >= minYear && d.productionYear <= maxYear);
@@ -99,17 +100,44 @@ function updateMap(genre, minYear, maxYear) {
         });
     }
 
+    filteredMovies.forEach(movie => {
+        pair = [movie.x, movie.y];
+        if (!(pair in clusters)) {
+            clusters[pair] = {
+                company: movie.productionCompany,
+                movieCount: 1,
+                moviesList: [movie.title],
+                cx: movie.x,
+                cy:movie.y,
+                genre: genre
+            };
+        } else {
+            clusters[pair].movieCount++;
+            clusters[pair].moviesList.push(movie.title);
+        }
+    });
+
     map.selectAll('#bubbles').remove();
+
     var bubblesGroup = map.append('g').attr('id', 'bubbles');
     
+    //add clusters for each company
     bubblesGroup.selectAll("circle")
-        .data(filteredMovies)
+        .data(Object.values(clusters))
         .enter()
         .append('circle')
-        .attr("r", radius)
-        .attr("cx", d => d.x)
-        .attr("cy", d => d.y)
-        .attr("class", d => d.genre.toLowerCase())
+        .attr("r", d => 5 * Math.sqrt(d.movieCount))
+        .attr('class', d => d.genre)
+        .attr("cx", d => d.cx)
+        .attr("cy", d => d.cy)
         .attr('style', 'stroke:black;');
+}
+
+function zoomHandler(cluster) {
+    // D3 passes the clicked cluster here; use cx and cy to center the zoom.
+    
+    // Apply the target transform through zoom.transform on the svg selection.
+    // Replace the cluster with its movies, offset around cx/cy to prevent overlap.
+    // Keep full movie rows in each cluster; moviesList currently stores titles only.
 }
 

@@ -40,6 +40,9 @@ div.filter {
     display: flex;
     flex-direction: column;
 }
+.all {
+    fill: #0000;
+}
 .newsreel {
     fill:#c9adad;
 }
