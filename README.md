@@ -13,22 +13,22 @@
 
 - I imported the modified **companies.csv** and **film.csv** files
 - I wrote three XLOOKUP formulas in the **films** sheet. The variables *clean_company_names*, *company_states*, *latitude*, and *longitude* all reference the **companies** sheet
-        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, company_states,"-",0,1)
-        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, latitude,"-",0,1)
-        - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, longitude,"-",0,1)
+                - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, company_states,"-",0,1)
+                - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, latitude,"-",0,1)
+                - =XLOOKUP(CLEAN(**company named in film sheet**), clean_company_names, longitude,"-",0,1)
 - These resulted in columns for:
-        - Company Location (State)
-        - Company Location Latitude
-        - Company Location Longitude
-        on the **films** sheet
+                - Company Location (State)
+                - Company Location Latitude
+                - Company Location Longitude
+                on the **films** sheet
 - Finally, I created a third, empty sheet to transfer the columns I would need for this vis. Each row was one film with columns for
-        - Title
-        - Genre
-        - Year
-        - Company
-        - State
-        - Latitude
-        - Longitude
+                - Title
+                - Genre
+                - Year
+                - Company
+                - State
+                - Latitude
+                - Longitude
 
 After data cleaning, I was ultimately mapping 149 different produced between 1909-19 by 126 different companies in the United States. **This data is stored in the folder cleaned_data.**
 
