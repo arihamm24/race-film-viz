@@ -13,30 +13,38 @@
                 <div id="addlInfo">
                     <div>
                         <h2>Key</h2>
-                        <svg id="legend"></svg>
+                        <svg id="legend">
+                            <circle class="drama" r="8" cx="20" cy="20" style="stroke:black;"></circle><text x="35" y="24">Drama</text>
+                            <circle class="comedy" r="8" cx="20" cy="40" style="stroke:black;"></circle><text x="35" y="44">Comedy</text>
+                            <circle class="newsreel" r="8" cx="20" cy="60" style="stroke:black;"></circle><text x="35" y="64">Newsreel</text>
+                            <circle class="actuality" r="8" cx="20" cy="80" style="stroke:black;"></circle><text x="35" y="84">Actuality</text>
+                            <circle class="western"r="8" cx="20" cy="100" style="stroke:black;"></circle><text x="35" y="104">Western</text>
+                            <circle class="boxing"r="8" cx="20" cy="120" style="stroke:black;"></circle><text x="35" y="124">Boxing</text>
+                            <circle class="documentary" r="8" cx="20" cy="140" style="stroke:black;""></circle><text x="35" y="144">Documentary</text>
+                        </svg>
                     </div>
                     <div>
                         <h2>Filters</h2>
                         <div class="filter">
-                            <label for="yearSelect" onchange="yearChange()">Decades: </label>
-                            <select name="" id="yearSelect">
-                                <option selected value="1909-1914">1909-1915</option>
-                                <option value="1915-1920">1916-1920</option>
-                                <option value="1921-1926">1921-1926</option>
-                                <option value="1927-1930">1927-1930</option>
+                            <label for="yearSelect">Decades: </label>
+                            <select name="" id="yearSelect" onchange="categoriesChange()">
+                                <option selected value="1909-1915">1909-1915</option>
+                                <option value="1916-1920">1916-1920</option>
+                                <option value="1921-1925">1921-1925</option>
+                                <option value="1926-1930">1926-1930</option>
                             </select>
                         </div>
                         <div class="filter">
-                            <label for="genreSelect" onchange="genreChanged()">Genre: </label>
-                            <select id="genreSelect">
-                                <option selected value="All">All Genres</option>
-                                <option value="Drama">Drama</option>
-                                <option value="Comedy">Comedy</option>
-                                <option value="Newsreel">Newsreel</option>
-                                <option value="Actuality">Actuality</option>
-                                <option value="Western">Western</option>
-                                <option value="Boxing">Boxing</option>
-                                <option value="Documentary">Documentary</option>
+                            <label for="genreSelect">Genre: </label>
+                            <select id="genreSelect" onchange="categoriesChange()">
+                                <option selected value="all">All Genres</option>
+                                <option value="drama">Drama</option>
+                                <option value="comedy">Comedy</option>
+                                <option value="newsreel">Newsreel</option>
+                                <option value="actuality">Actuality</option>
+                                <option value="western">Western</option>
+                                <option value="boxing">Boxing</option>
+                                <option value="documentary">Documentary</option>
                             </select>
                         </div>
                         <!-- <svg id="filters"></svg> -->
