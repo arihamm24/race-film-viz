@@ -20,19 +20,40 @@ const svg = d3.select('svg');
 const filters = d3.select("#filters");
 const legend = d3.select("#legend");
 
-// TODO: Create one HTML tooltip here, outside updateMap, so redraws reuse it.
+const map = svg.append('g')
+                .attr('id', 'map');
+
+/** Interactions: Tooltips and Click-to-zoom */
 var tooltip = d3.select('body').append('div')
     .attr('class', 'tooltip')
     .style("font-size", "10pt")
     .style('position', 'absolute')
-    .style('background-color', 'white')
+    .style('background-color', '#f0fab1')
     .style('border', '1px solid black')
     .style('padding', '5px')
     .style('border-radius', '5px')
-    .style('pointer-events', 'none') // Keep the tooltip from blocking the mouse
+    .style('pointer-events', 'none')
     .style('opacity', 0);
-const map = svg.append('g')
-                .attr('id', 'map');
+
+var tooltip2 = d3.select('body').append('div')
+    .attr('class', 'tooltip')
+    .style("font-size", "10pt")
+    .style('position', 'absolute')
+    .style('background-color', '#f0fab1')
+    .style('border', '1px solid black')
+    .style('padding', '5px')
+    .style('border-radius', '5px')
+    .style('pointer-events', 'none')
+    .style('opacity', 0);
+
+const zoom = d3.zoom()
+                .on("zoom", zoomed)
+                .extent([[0, 0], [width, height]])
+                .scaleExtent([1, 8]);
+svg.call(zoom);
+function zoomed() {
+    map.attr("transform", d3.event.transform);
+}
 
 /** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and the us_states.geojson file, I created a base map of
  * continental United States to include the movies in each state! Then I load the csv file for the clusters/bubbles.
@@ -99,6 +120,129 @@ function categoriesChange() {
     updateMap(genreCategory, minYear, maxYear);
 }
 
+//helper function for radius calculation
+function disperse(x,y, i, outerList, objectToModify) {
+    fanRadius = Math.max(10, outerList.length)
+    center = [x, y];
+    const angle = 2 * Math.PI * i / outerList.length;//angle around the main cluster/circle
+    objectToModify.displayX = center[0]+ fanRadius * Math.cos(angle); //horizontal offset
+    objectToModify.displayY = center[1]+ fanRadius * Math.sin(angle);  //vertical offset
+
+}
+//Interactive Function: click to Zoom
+const scaleFactor = 4;
+function clickToZoom(d, clickedElement) {
+    tooltip.style('opacity',0);
+    tooltip.html(null);
+
+    var translateX = width / 2 - scaleFactor * d.x;
+    var translateY = height / 2 - scaleFactor * d.y;
+    const zoomTransform = d3.zoomIdentity.translate(translateX, translateY).scale(scaleFactor);
+    svg.transition().duration(500).call(zoom.transform, zoomTransform);
+
+    var moviesPerCompany = {};
+    d.moviesList.forEach(movie => {
+        if (!(movie.productionCompany in moviesPerCompany)) {
+            moviesPerCompany[movie.productionCompany] = {
+                company: movie.productionCompany,
+                moviesList: [movie],
+                movieCount: 1,
+                x: movie.x,
+                y:movie.y
+            }
+
+        } else {
+            moviesPerCompany[movie.productionCompany].moviesList.push(movie);
+            moviesPerCompany[movie.productionCompany].movieCount++;
+        }
+    });
+    moviesPerCompany = Object.values(moviesPerCompany);
+
+    //disperse companies around cluster
+    fanRadius = Math.max(8, 2*moviesPerCompany.length); //how far to spread from the center based on the length of the moviesPerCompany
+
+    moviesPerCompany.forEach((company, i) => {
+       disperse(company.x, company.y, i, moviesPerCompany, company);
+    });
+
+    d3.select(clickedElement).remove();
+
+    companyCircles = map.append("g").attr("class","companies");
+    companyCircles.selectAll('circle')
+        .data(moviesPerCompany)
+        .enter()
+        .append('circle')
+        .attr("r", e => 4 * Math.sqrt(e.movieCount))
+        .attr('class', 'all')
+        .attr("cx", e => e.displayX)
+        .attr("cy", e => e.displayY)
+        .attr('style', 'stroke:black; cursor:pointer;')
+        .on("mouseover", function(e) {
+            d3.select(this).style('opacity', 1.0);
+            tooltip2.style('left', e.displayX + 'px')
+                    .style('top', e.displayY + 'px')
+                    .style('opacity', 100);
+            tooltip2.append('text')
+                    .text(e.company + " produced "+ e.movieCount +" film(s)")
+                    .style('font-weight', 'bold');
+            tooltip2.append('br');
+            tooltip2.append('text')
+                    .text("Click to reveal films");
+        })
+        .on('mouseout', function() {
+            tooltip2.style('opacity',0);
+            tooltip2.html(null);
+        })
+        .on("click", function(e) {revealFilms(e)});
+}
+
+function revealFilms(clickedElement) {
+    var filmCircles = map.append("g").attr("class","films");
+    var connections = map.insert("g", "#bubbles").attr("class", "connections");
+    
+    var attributes = Object.keys(clickedElement);
+
+    //films represented by circles around each center(company) -> calculate position
+    
+    clickedElement.moviesList.forEach((movie, i) => {
+        if (attributes.includes("displayX")) {
+            disperse(clickedElement.displayX, clickedElement.displayY,i, clickedElement.moviesList, movie);
+            movie.lineX = clickedElement.displayX;
+            movie.lineY = clickedElement.displayY;
+        } else {
+            disperse(clickedElement.x, clickedElement.y,i, clickedElement.moviesList, movie);
+            movie.lineX = clickedElement.x;
+            movie.lineY = clickedElement.y;
+        }
+        
+    });
+    
+    //adding lines to connect films to their respective companies
+    connections.selectAll("line")
+                .data(clickedElement.moviesList)
+                .enter()
+                .append("line")
+                .attr("x1", d => d.displayX)
+                .attr("y1", d => d.displayY)
+                .attr("x2", d => d.lineX)
+                .attr("y2", d => d.lineY)
+                .attr("style", "stroke: black; stroke-width: 1;");
+    //the film circles
+    filmCircles.selectAll("circle")
+            .data(clickedElement.moviesList)
+            .enter()
+            .append('circle')
+            .attr("r", 2)
+            .attr('class', d => d.genre.toLowerCase())
+            .attr("cx", d => d.displayX)
+            .attr("cy", d => d.displayY)
+            .attr('style', 'stroke:black; cursor:pointer;');
+    
+    
+    
+
+}
+
 function updateMap(genre, minYear, maxYear) {
     var filteredMovies;
     var clusters = {};
@@ -113,24 +257,30 @@ function updateMap(genre, minYear, maxYear) {
         });
     }
 
+    //sorting each movie company into location based clusters
     filteredMovies.forEach(movie => {
-        company = movie.productionCompany;
-        if (!(company in clusters)) {
-            clusters[company] = {
-                name: movie.productionCompany,
+        pair = [Math.ceil(movie.x), Math.ceil(movie.y)]; //companies with overlapping locations are consolidated into one cluster
+        if (!(pair in clusters)) {
+            clusters[pair] = {
+                companies: [movie.productionCompany],
                 movieCount: 1,
                 moviesList: [movie],
-                cx: movie.x,
-                cy:movie.y,
+                x: movie.x,
+                y:movie.y,
                 genre: genre
             };
         } else {
-            clusters[company].movieCount++;
-            clusters[company].moviesList.push(movie);
+            if (!(clusters[pair].companies.includes(movie.productionCompany))) {
+                clusters[pair].companies.push(movie.productionCompany);
+            }
+            clusters[pair].movieCount++;
+            clusters[pair].moviesList.push(movie); //storing the whole movie object so that I can access the company and  x/y coordinates
         }
     });
 
-    console.log(clusters);
+    sortedClusters = Object.values(clusters).sort(function (a,b) {
+        return b.movieCount - a.movieCount;
+    });
 
     map.selectAll('#bubbles').remove();
 
@@ -138,25 +288,44 @@ function updateMap(genre, minYear, maxYear) {
     
     //add clusters for each company
     var bubbles = bubblesGroup.selectAll("circle")
-        .data(Object.values(clusters))
+        .data(sortedClusters)
         .enter()
         .append('circle')
-        .attr("r", d => 5 * Math.sqrt(d.movieCount))
+        .attr("r", d => 4 * Math.sqrt(d.movieCount))
         .attr('class', d => d.genre)
-        .attr("cx", d => d.cx)
-        .attr("cy", d => d.cy)
-        .attr('style', 'stroke:black; cursor:pointer;');
-
-       /** .on("mouseover", function(d) {
-             tooltip.style('left', d.cx + 'px')
-                    .style('top', d.cy + 'px')
+        .attr("cx", d => d.x)
+        .attr("cy", d => d.y)
+        .attr('style', 'stroke:black; cursor:pointer;')
+        //tooltip setup: at the overview level, hover to see generally where companies are located
+        .on("mouseover", function(d) {
+            bubbles.style("opacity", 0.1);
+            d3.select(this).style('opacity', 1.0);
+            tooltip.style('left', d.x + 'px')
+                    .style('top', d.y + 'px')
                     .style('opacity', 100);
-            tooltip.append('text').text(d.name).style('font-weight', 'bold');
+            tooltip.append('text')
+                    .text(d.companies.length == 1 ? d.companies + " produced "+ d.movieCount +" film(s)": "There are " + d.companies.length + " companies at this location")
+                    .style('font-weight', 'bold');
             tooltip.append('br');
-            tooltip.append('text').text("Click to zoom for film information");
+            tooltip.append('text')
+                    .text(d.companies.length == 1 ? "Click to reveal films": "Click to see which companies");
         })
         .on('mouseout', function() {
             tooltip.style('opacity',0);
             tooltip.html(null);
-        })*/
+            bubbles.style('opacity',1.0);
+        })
+        /** click-to-zoom: When clicked, the viewBox should zoom to center on the clicked bubble. 
+         * When there are multiple companies, they will each have their own bubble at this zoom level */
+        .on("click", function (d) {
+            if (d.companies.length > 1) {
+                clickToZoom(d, this);
+            } else {
+                var translateX = width / 2 - scaleFactor * d.x;
+                var translateY = height / 2 - scaleFactor * d.y;
+                const zoomTransform = d3.zoomIdentity.translate(translateX, translateY).scale(scaleFactor);
+                svg.transition().duration(500).call(zoom.transform, zoomTransform);
+                revealFilms(d);
+            }
+        });
 }
