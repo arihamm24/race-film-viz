@@ -54,6 +54,12 @@ svg.call(zoom);
 function zoomed() {
     map.attr("transform", d3.event.transform);
 }
+svg.on("click", function(){
+
+});
+function resetZoom() {
+
+}
 
 /** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and the us_states.geojson file, I created a base map of
  * continental United States to include the movies in each state! Then I load the csv file for the clusters/bubbles.
@@ -116,6 +122,13 @@ function categoriesChange() {
     yearRange = yearCategory.split('-');
     minYear = Number(yearRange[0]);
     maxYear = Number(yearRange[1]);
+
+    map.select(".bubbles").remove();
+    map.select(".films").remove();
+    map.select(".connections").remove();
+    map.select(".companies").remove();
+    map.select("#clicked").remove();
+    resetZoom();
 
     updateMap(genreCategory, minYear, maxYear);
 }
@@ -193,12 +206,25 @@ function clickToZoom(d, clickedElement) {
             tooltip2.style('opacity',0);
             tooltip2.html(null);
         })
-        .on("click", function(e) {revealFilms(e)});
+        .on("click", function(e) {revealFilms(e, this)});
 }
 
-function revealFilms(clickedElement) {
+function revealFilms(clickedElement, thisCircle) {
+    /** to improve usability, i only want users to see the films for the clicked company.
+     * so I have to remove the ones that are NOT clicked, and move the circle so that it's still visible */
+
+    map.select("#clicked").remove();
+    map.select(".films").remove();
+    map.select(".connections").remove();
+
+    const clickedCircleGroup = map.append("g").attr("id", "clicked");
+    clickedCircleGroup.node().appendChild(thisCircle);
+    
+    map.select(".bubbles").remove();
+    map.select(".companies").remove();
+
     var filmCircles = map.append("g").attr("class","films");
-    var connections = map.insert("g", "#bubbles").attr("class", "connections");
+    var connections = filmCircles.insert("g").attr("class", "connections");
     
     var attributes = Object.keys(clickedElement);
 
@@ -216,6 +242,7 @@ function revealFilms(clickedElement) {
         }
         
     });
+    d3.select(thisCircle).attr("r", 4); //make the center circle smaller to keep all nodes visible
     
     //adding lines to connect films to their respective companies
     connections.selectAll("line")
@@ -236,11 +263,31 @@ function revealFilms(clickedElement) {
             .attr('class', d => d.genre.toLowerCase())
             .attr("cx", d => d.displayX)
             .attr("cy", d => d.displayY)
-            .attr('style', 'stroke:black; cursor:pointer;');
-    
-    
-    
+            .attr('style', 'stroke:black; cursor:pointer;')
+            .on("mouseover", function(d) {
+                d3.select("#filmTitle")
+                    .append("text")
+                    .text(d.title)
+                    .attr("x", 0)
+                    .attr("y", 13);
+                d3.select("#filmYear")
+                    .append("text")
+                    .text(d.productionYear)
+                    .attr("x", 0)
+                    .attr("y", 13);
+                d3.select("#filmCompany")
+                    .append("text")
+                    .text(d.productionCompany)
+                    .attr("x", 0)
+                    .attr("y", 13);
+            })
+            .on('mouseout', function() {
+                d3.select("#filmTitle").html(null);
+                d3.select("#filmYear").html(null);
+                d3.select("#filmCompany").html(null);
+            });
 
+    map.node().appendChild(clickedCircleGroup.node());
 }
 
 function updateMap(genre, minYear, maxYear) {
@@ -278,13 +325,14 @@ function updateMap(genre, minYear, maxYear) {
         }
     });
 
+    //sort so the smaller clusters are on top!
     sortedClusters = Object.values(clusters).sort(function (a,b) {
         return b.movieCount - a.movieCount;
     });
 
-    map.selectAll('#bubbles').remove();
+    map.selectAll('.bubbles').remove();
 
-    var bubblesGroup = map.append('g').attr('id', 'bubbles');
+    var bubblesGroup = map.append('g').attr('class', 'bubbles');
     
     //add clusters for each company
     var bubbles = bubblesGroup.selectAll("circle")
@@ -304,7 +352,7 @@ function updateMap(genre, minYear, maxYear) {
                     .style('top', d.y + 'px')
                     .style('opacity', 100);
             tooltip.append('text')
-                    .text(d.companies.length == 1 ? d.companies + " produced "+ d.movieCount +" film(s)": "There are " + d.companies.length + " companies at this location")
+                    .text(d.companies.length == 1 ? d.companies + " produced "+ d.movieCount +" film(s)": "There are " + d.companies.length + " companies at this location. They produced a total of " + d.movieCount +" film(s)")
                     .style('font-weight', 'bold');
             tooltip.append('br');
             tooltip.append('text')
@@ -325,7 +373,7 @@ function updateMap(genre, minYear, maxYear) {
                 var translateY = height / 2 - scaleFactor * d.y;
                 const zoomTransform = d3.zoomIdentity.translate(translateX, translateY).scale(scaleFactor);
                 svg.transition().duration(500).call(zoom.transform, zoomTransform);
-                revealFilms(d);
+                revealFilms(d, this);
             }
         });
 }

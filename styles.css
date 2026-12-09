@@ -39,6 +39,9 @@ div.filter {
 #linked {
     display: flex;
     flex-direction: column;
+    padding: 10px;
+    background-color:#ddd;
+    border: 1px solid black;
 }
 .all {
     fill: #ffffff;
