@@ -198,7 +198,7 @@ function clickToZoom(d, clickedElement) {
         .data(moviesPerCompany)
         .enter()
         .append('circle')
-        .attr("r", e => 4 * Math.sqrt(e.movieCount))
+        .attr("r", e => 3 * Math.sqrt(e.movieCount))
         .attr('class', 'all')
         .attr("cx", e => e.displayX)
         .attr("cy", e => e.displayY)
