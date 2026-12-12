@@ -46,19 +46,31 @@ var tooltip2 = d3.select('body').append('div')
     .style('pointer-events', 'none')
     .style('opacity', 0);
 
+function clearTooltips() {
+    tooltip.style('opacity', 0).html(null);
+    tooltip2.style('opacity', 0).html(null);
+}
+
 const zoom = d3.zoom()
                 .on("zoom", zoomed)
                 .extent([[0, 0], [width, height]])
-                .scaleExtent([1, 8]);
+                .scaleExtent([1, 8])
+                .filter(function() { return false; });
 svg.call(zoom);
 function zoomed() {
     map.attr("transform", d3.event.transform);
 }
-svg.on("click", function(){
-
+svg.on("click", function() {
+    // Clicking a state path restores the company-cluster overview.
+    // Bubble clicks should continue through to their own zoom handlers.
+    if (d3.event.target.tagName === "path") {
+        categoriesChange();
+    }
 });
 function resetZoom() {
-
+    svg.transition()
+        .duration(500)
+        .call(zoom.transform, d3.zoomIdentity);
 }
 
 /** Setting Up the Map: Using the d3-geo module and the dataset linked in the ReadME and the us_states.geojson file, I created a base map of
@@ -114,6 +126,8 @@ function drawWhenReady() { //waits for both files to load and render
 
 //Interactive Function: Correspond to the decade and genre filters!
 function categoriesChange() {
+    clearTooltips();
+
     var selectedGenre = d3.select("#genreSelect").node();
     var genreCategory = selectedGenre.options[selectedGenre.selectedIndex].value;
 
@@ -145,8 +159,7 @@ function disperse(x,y, i, outerList, objectToModify) {
 //Interactive Function: click to Zoom
 const scaleFactor = 4;
 function clickToZoom(d, clickedElement) {
-    tooltip.style('opacity',0);
-    tooltip.html(null);
+    clearTooltips();
 
     var translateX = width / 2 - scaleFactor * d.x;
     var translateY = height / 2 - scaleFactor * d.y;
@@ -210,6 +223,8 @@ function clickToZoom(d, clickedElement) {
 }
 
 function revealFilms(clickedElement, thisCircle) {
+    clearTooltips();
+
     /** to improve usability, i only want users to see the films for the clicked company.
      * so I have to remove the ones that are NOT clicked, and move the circle so that it's still visible */
 
@@ -269,17 +284,17 @@ function revealFilms(clickedElement, thisCircle) {
                     .append("text")
                     .text(d.title)
                     .attr("x", 0)
-                    .attr("y", 13);
+                    .attr("y", 18);
                 d3.select("#filmYear")
                     .append("text")
                     .text(d.productionYear)
                     .attr("x", 0)
-                    .attr("y", 13);
+                    .attr("y", 18);
                 d3.select("#filmCompany")
                     .append("text")
                     .text(d.productionCompany)
                     .attr("x", 0)
-                    .attr("y", 13);
+                    .attr("y", 18);
             })
             .on('mouseout', function() {
                 d3.select("#filmTitle").html(null);
@@ -339,7 +354,7 @@ function updateMap(genre, minYear, maxYear) {
         .data(sortedClusters)
         .enter()
         .append('circle')
-        .attr("r", d => 4 * Math.sqrt(d.movieCount))
+        .attr("r", d => 3 * Math.sqrt(d.movieCount))
         .attr('class', d => d.genre)
         .attr("cx", d => d.x)
         .attr("cy", d => d.y)

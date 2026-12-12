@@ -43,7 +43,15 @@ To view the original dataset, see the folder named **posner_data**, or access th
 
 ## How to Deploy
 
+1. Make sure Python 3 is installed.
+2. From the project root (the directory containing `index.html`), run the following in your terminal:
 
+   python3 -m http.server 8000
+
+3. Open [http://localhost:8000](http://localhost:8000) in your preferred browser.
+4. Stop the server with `Ctrl+C` in the terminal when you're finished.
+
+In the event of an error, please visit the live site for this visualization [https://arihamm24.github.io/race-film-viz/](here).
 
 ## Key Features
 
