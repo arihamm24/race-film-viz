@@ -51,7 +51,7 @@ To view the original dataset, see the folder named **posner_data**, or access th
 3. Open [http://localhost:8000](http://localhost:8000) in your preferred browser.
 4. Stop the server with `Ctrl+C` in the terminal when you're finished.
 
-In the event of an error, please visit the live site for this visualization [https://arihamm24.github.io/race-film-viz/](here).
+In the event of an error, please visit the live site for this visualization [at this link](https://arihamm24.github.io/race-film-viz/).
 
 ## Key Features
 
@@ -63,4 +63,4 @@ In the event of an error, please visit the live site for this visualization [htt
 
 Posner, M., Berry, M., Cifor, M., Contreras, K., Girma, H., Lam, W., & Yoshioka, A. (2016). Race Film Database (Version 1.2) [Dataset]. Zenodo. [https://doi.org/10.5281/zenodo.160585](https://doi.org/10.5281/zenodo.160585)
 
-US States Shapefile from the US Census Bureau. [https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html] (Found here)
+US States Shapefile from the US Census Bureau. [Found here](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html)
